@@ -3,7 +3,14 @@
 All notable changes to this integration are documented here.
 
 ## [Unreleased]
+### Fixed
 
+- Reading the devices with a Gladys API key failed with HTTP 401: the key is now sent without the `Bearer` prefix.
+
+### Changed
+
+- The password field of "Link Gladys" is now masked.
+- The integration declares the `notifications` and `services` categories.
 ## [1.0.0]
 
 ### Added

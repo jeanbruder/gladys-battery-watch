@@ -85,6 +85,34 @@ test('the actions of the configuration screen are the ones the code handles', as
   assert.ok(manifest.actions.length <= 10);
 });
 
+test('categories come from the closed vocabulary and need Gladys >= 4.86.0', () => {
+  const allowed = [
+    'climate',
+    'lighting',
+    'energy',
+    'security',
+    'multimedia',
+    'appliances',
+    'environment',
+    'protocols',
+    'network',
+    'notifications',
+    'assistants',
+    'services',
+    'transport',
+    'vehicles',
+    'servers',
+    'leisure',
+  ];
+  assert.ok(manifest.categories.length >= 1 && manifest.categories.length <= 3);
+  for (const category of manifest.categories) assert.ok(allowed.includes(category), category);
+  const [major, minor] = manifest.gladys_version
+    .match(/(\d+)\.(\d+)\.\d+/)
+    .slice(1)
+    .map(Number);
+  assert.ok(major > 4 || (major === 4 && minor >= 86));
+});
+
 test('the API key is a secret field and never has a default', () => {
   const field = manifest.config_schema.find((f) => f.key === 'api_key');
   assert.equal(field.type, 'secret');

@@ -4,6 +4,8 @@
 // Why: the integration token is scoped to the integration's own devices, so it
 // cannot read the batteries of Zigbee2MQTT & co. The user gives the integration
 // a Gladys API key instead (see linking in index.js), used for GET requests only.
+// The key goes in the `authorization` header WITHOUT the "Bearer" prefix (that
+// prefix is only for the access_token of a login).
 //
 //   POST /api/v1/login              email + password -> access_token (link only)
 //   POST /api/v1/session/api_key    -> api_key
@@ -36,7 +38,15 @@ export function resolveBase(config, env = process.env) {
   return normalizeBase(config.gladys_url) || normalizeBase(env.GLADYS_HOST_API_URL);
 }
 
-async function request(base, path, { key, method = 'GET', body, fetchImpl = fetch } = {}) {
+/**
+ * `bearer: true` for a login access_token ("Bearer <token>"); an API key is sent
+ * as the bare value of the `authorization` header, WITHOUT the Bearer prefix.
+ */
+async function request(
+  base,
+  path,
+  { key, bearer = false, method = 'GET', body, fetchImpl = fetch } = {},
+) {
   let response;
   try {
     response = await fetchImpl(`${base}${path}`, {
@@ -44,7 +54,7 @@ async function request(base, path, { key, method = 'GET', body, fetchImpl = fetc
       headers: {
         Accept: 'application/json',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
-        ...(key ? { Authorization: `Bearer ${key}` } : {}),
+        ...(key ? { Authorization: bearer ? `Bearer ${key}` : key } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -84,6 +94,7 @@ export async function createApiKey(base, { email, password }, { fetchImpl = fetc
   const created = await request(base, '/api/v1/session/api_key', {
     method: 'POST',
     key: session.access_token,
+    bearer: true,
     body: { useragent: 'Battery Watch' },
     fetchImpl,
   });

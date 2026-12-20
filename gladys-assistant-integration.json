@@ -10,6 +10,7 @@
   "docker_image": "ghcr.io/jeanbruder/gladys-battery-watch:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/jeanbruder/gladys-battery-watch/main/cover.png",
+  "categories": ["notifications", "services"],
   "config_schema": [
     {
       "key": "intro",
@@ -161,7 +162,7 @@
         },
         {
           "key": "password",
-          "type": "string",
+          "type": "secret",
           "label": {
             "en": "Gladys password (used once, never stored)",
             "fr": "Mot de passe Gladys (utilisé une fois, jamais conservé)"
