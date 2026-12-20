@@ -1,0 +1,11 @@
+node_modules/
+npm-debug.log*
+.env
+.env.*
+data/
+*.log
+.DS_Store
+
+# Discourse user API key request (private key)
+.discourse-key-request.json
+*.pem

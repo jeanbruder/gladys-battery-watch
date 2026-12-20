@@ -1,0 +1,473 @@
+{
+  "manifest_version": 1,
+  "type": "provider",
+  "name": "Battery Watch",
+  "description": {
+    "en": "Lists battery devices below a threshold: dashboard widget, scene triggers and a scene action.",
+    "fr": "Liste les appareils à pile sous un seuil : widget, déclencheurs de scène et action de scène."
+  },
+  "version": "1.0.0",
+  "docker_image": "ghcr.io/jeanbruder/gladys-battery-watch:1.0.0",
+  "gladys_version": ">=5.1.0",
+  "cover_image": "https://raw.githubusercontent.com/jeanbruder/gladys-battery-watch/main/cover.png",
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer"
+      },
+      "description": {
+        "en": "An external integration cannot read the devices of other integrations by itself: it needs a local Gladys API key. Either click \"Link Gladys\" at the bottom of this screen (your password is used once and never stored), or paste an API key below. If the Gladys address is left empty, the integration tries the address it reaches Gladys with.",
+        "fr": "Une intégration externe ne peut pas lire seule les appareils des autres intégrations : il lui faut une clé d'API Gladys locale. Cliquez sur « Relier Gladys » en bas de cet écran (votre mot de passe est utilisé une seule fois, jamais conservé), ou collez une clé d'API ci-dessous. Si l'adresse de Gladys est vide, l'intégration essaie l'adresse par laquelle elle joint Gladys."
+      }
+    },
+    {
+      "key": "gladys_url",
+      "type": "string",
+      "label": {
+        "en": "Gladys address",
+        "fr": "Adresse de Gladys"
+      },
+      "description": {
+        "en": "Base URL of the Gladys server as seen from the integration container, e.g. http://192.168.1.10 (not localhost). Empty = automatic.",
+        "fr": "URL de base du serveur Gladys vue depuis le conteneur de l'intégration, par exemple http://192.168.1.10 (pas localhost). Vide = automatique."
+      },
+      "placeholder": {
+        "en": "http://192.168.1.10",
+        "fr": "http://192.168.1.10"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "Gladys API key",
+        "fr": "Clé d'API Gladys"
+      },
+      "description": {
+        "en": "Optional: only to paste a key by hand. Not needed once Gladys is linked with the button below.",
+        "fr": "Facultatif : uniquement pour coller une clé à la main. Inutile une fois Gladys relié avec le bouton ci-dessous."
+      },
+      "required": false
+    },
+    {
+      "key": "threshold",
+      "type": "number",
+      "label": {
+        "en": "Low battery threshold (%)",
+        "fr": "Seuil de pile faible (%)"
+      },
+      "description": {
+        "en": "A device is listed when its battery level is below this value.",
+        "fr": "Un appareil est listé quand son niveau de pile est sous cette valeur."
+      },
+      "required": false,
+      "default": 20,
+      "min": 1,
+      "max": 100
+    },
+    {
+      "key": "critical_threshold",
+      "type": "number",
+      "label": {
+        "en": "Critical threshold (%)",
+        "fr": "Seuil critique (%)"
+      },
+      "description": {
+        "en": "Below this value the device is critical. Must be lower than the low battery threshold.",
+        "fr": "Sous cette valeur, l'appareil est critique. Doit être inférieur au seuil de pile faible."
+      },
+      "required": false,
+      "default": 10,
+      "min": 0,
+      "max": 99
+    },
+    {
+      "key": "hysteresis",
+      "type": "number",
+      "label": {
+        "en": "Recovery margin (points)",
+        "fr": "Marge de retour (points)"
+      },
+      "description": {
+        "en": "A device is only considered recovered above threshold + margin, so a level hovering around the threshold does not trigger scenes again and again.",
+        "fr": "Un appareil n'est considéré rétabli qu'au-dessus du seuil + marge : un niveau qui oscille autour du seuil ne déclenche pas les scènes en boucle."
+      },
+      "required": false,
+      "default": 5,
+      "min": 0,
+      "max": 30
+    },
+    {
+      "key": "poll_interval_minutes",
+      "type": "number",
+      "label": {
+        "en": "Check interval (min)",
+        "fr": "Intervalle de vérification (min)"
+      },
+      "description": {
+        "en": "How often the battery levels are read from Gladys, in minutes.",
+        "fr": "Fréquence de lecture des niveaux de pile dans Gladys, en minutes."
+      },
+      "required": false,
+      "default": 10,
+      "min": 1,
+      "max": 1440
+    },
+    {
+      "key": "excluded",
+      "type": "string",
+      "label": {
+        "en": "Ignored devices",
+        "fr": "Appareils ignorés"
+      },
+      "description": {
+        "en": "Optional. Names or selectors of devices to ignore, separated by commas.",
+        "fr": "Facultatif. Noms ou sélecteurs d'appareils à ignorer, séparés par des virgules."
+      },
+      "required": false,
+      "default": ""
+    }
+  ],
+  "actions": [
+    {
+      "key": "check_now",
+      "label": {
+        "en": "Check the batteries now",
+        "fr": "Vérifier les piles maintenant"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "link_gladys",
+      "label": {
+        "en": "Link Gladys",
+        "fr": "Relier Gladys"
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "email",
+          "type": "string",
+          "label": {
+            "en": "Gladys e-mail",
+            "fr": "E-mail Gladys"
+          },
+          "required": true
+        },
+        {
+          "key": "password",
+          "type": "string",
+          "label": {
+            "en": "Gladys password (used once, never stored)",
+            "fr": "Mot de passe Gladys (utilisé une fois, jamais conservé)"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "unlink_gladys",
+      "label": {
+        "en": "Unlink Gladys",
+        "fr": "Délier Gladys"
+      },
+      "timeout_seconds": 30
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "battery_low",
+      "label": {
+        "en": "Low battery",
+        "fr": "Pile faible"
+      },
+      "description": {
+        "en": "A device fell below the low battery threshold.",
+        "fr": "Un appareil est passé sous le seuil de pile faible."
+      },
+      "fields": [
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          },
+          "description": {
+            "en": "Exact room name. Leave empty for any room.",
+            "fr": "Nom exact de la pièce. Laisser vide pour toutes."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": { "en": "Device name", "fr": "Nom de l'appareil" }
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "label": { "en": "Room", "fr": "Pièce" }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)" }
+        },
+        {
+          "key": "severity",
+          "type": "string",
+          "label": { "en": "Severity (low or critical)", "fr": "Gravité (low ou critical)" }
+        },
+        {
+          "key": "count",
+          "type": "string",
+          "label": { "en": "Devices below the threshold", "fr": "Appareils sous le seuil" }
+        },
+        {
+          "key": "list",
+          "type": "string",
+          "label": {
+            "en": "All devices with their level",
+            "fr": "Tous les appareils avec leur niveau"
+          }
+        },
+        {
+          "key": "names",
+          "type": "string",
+          "label": { "en": "All device names", "fr": "Tous les noms d'appareils" }
+        }
+      ]
+    },
+    {
+      "key": "battery_critical",
+      "label": {
+        "en": "Critical battery",
+        "fr": "Pile critique"
+      },
+      "description": {
+        "en": "A device fell below the critical threshold.",
+        "fr": "Un appareil est passé sous le seuil critique."
+      },
+      "fields": [
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          },
+          "description": {
+            "en": "Exact room name. Leave empty for any room.",
+            "fr": "Nom exact de la pièce. Laisser vide pour toutes."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": { "en": "Device name", "fr": "Nom de l'appareil" }
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "label": { "en": "Room", "fr": "Pièce" }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)" }
+        },
+        {
+          "key": "count",
+          "type": "string",
+          "label": { "en": "Devices below the threshold", "fr": "Appareils sous le seuil" }
+        },
+        {
+          "key": "list",
+          "type": "string",
+          "label": {
+            "en": "All devices with their level",
+            "fr": "Tous les appareils avec leur niveau"
+          }
+        },
+        {
+          "key": "names",
+          "type": "string",
+          "label": { "en": "All device names", "fr": "Tous les noms d'appareils" }
+        }
+      ]
+    },
+    {
+      "key": "battery_recovered",
+      "label": {
+        "en": "Battery recovered",
+        "fr": "Pile rétablie"
+      },
+      "description": {
+        "en": "A device is back above the threshold (battery replaced or recharged).",
+        "fr": "Un appareil est repassé au-dessus du seuil (pile remplacée ou rechargée)."
+      },
+      "fields": [
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          },
+          "description": {
+            "en": "Exact room name. Leave empty for any room.",
+            "fr": "Nom exact de la pièce. Laisser vide pour toutes."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": { "en": "Device name", "fr": "Nom de l'appareil" }
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "label": { "en": "Room", "fr": "Pièce" }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)" }
+        },
+        {
+          "key": "count",
+          "type": "string",
+          "label": {
+            "en": "Devices still below the threshold",
+            "fr": "Appareils encore sous le seuil"
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "list_low_batteries",
+      "label": {
+        "en": "List low batteries",
+        "fr": "Lister les piles faibles"
+      },
+      "description": {
+        "en": "Returns the devices below the threshold, to announce them or send them in a message.",
+        "fr": "Renvoie les appareils sous le seuil, pour les annoncer ou les envoyer dans un message."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          },
+          "description": {
+            "en": "Exact room name. Leave empty for every room.",
+            "fr": "Nom exact de la pièce. Laisser vide pour toutes."
+          }
+        },
+        {
+          "key": "critical_only",
+          "type": "boolean",
+          "label": {
+            "en": "Critical only",
+            "fr": "Critiques uniquement"
+          },
+          "default": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "count",
+          "type": "number",
+          "label": { "en": "Number of devices", "fr": "Nombre d'appareils" }
+        },
+        {
+          "key": "has_low",
+          "type": "boolean",
+          "label": { "en": "At least one device", "fr": "Au moins un appareil" }
+        },
+        {
+          "key": "list",
+          "type": "string",
+          "label": { "en": "Devices with their level", "fr": "Appareils avec leur niveau" }
+        },
+        {
+          "key": "names",
+          "type": "string",
+          "label": { "en": "Device names", "fr": "Noms des appareils" }
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "key": "low_batteries",
+      "label": {
+        "en": "Low batteries",
+        "fr": "Piles faibles"
+      },
+      "description": {
+        "en": "Battery devices below the threshold, grouped by severity or room.",
+        "fr": "Appareils à pile sous le seuil, groupés par gravité ou par pièce."
+      },
+      "icon": "battery-charging",
+      "settings": [
+        {
+          "key": "group_by",
+          "type": "select",
+          "label": {
+            "en": "Group by",
+            "fr": "Regrouper par"
+          },
+          "required": false,
+          "default": "severity",
+          "options": [
+            {
+              "value": "severity",
+              "label": { "en": "Severity", "fr": "Gravité" }
+            },
+            {
+              "value": "room",
+              "label": { "en": "Room", "fr": "Pièce" }
+            },
+            {
+              "value": "none",
+              "label": {
+                "en": "No grouping (lowest first)",
+                "fr": "Sans regroupement (plus bas d'abord)"
+              }
+            }
+          ]
+        },
+        {
+          "key": "max_items",
+          "type": "number",
+          "label": {
+            "en": "Devices shown",
+            "fr": "Appareils affichés"
+          },
+          "required": false,
+          "default": 8,
+          "min": 1,
+          "max": 8
+        }
+      ]
+    }
+  ]
+}
