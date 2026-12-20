@@ -3,6 +3,9 @@
 All notable changes to this integration are documented here.
 
 ## [Unreleased]
+
+## [1.0.1] - 2026-12-20
+
 ### Fixed
 
 - Reading the devices with a Gladys API key failed with HTTP 401: the key is now sent without the `Bearer` prefix.
@@ -11,6 +14,7 @@ All notable changes to this integration are documented here.
 
 - The password field of "Link Gladys" is now masked.
 - The integration declares the `notifications` and `services` categories.
+
 ## [1.0.0]
 
 ### Added
@@ -20,3 +24,6 @@ All notable changes to this integration are documented here.
 - Scene action "List low batteries" returning `count`, `has_low`, `list` and `names`, to announce them or send them in a message.
 - Configurable low battery and critical thresholds, check interval and ignored devices.
 - "Link Gladys" button: creates a local Gladys API key without any command line (the password is never stored).
+
+[Unreleased]: https://github.com/jeanbruder/gladys-battery-watch/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/jeanbruder/gladys-battery-watch/compare/v1.0.0...v1.0.1
