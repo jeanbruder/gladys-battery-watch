@@ -4,6 +4,10 @@ All notable changes to this integration are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The integration declares the `local` transport: it only talks to the Gladys API of the instance, so the catalog's Local filter now lists it.
+
 ## [1.0.1] - 2026-12-20
 
 ### Fixed

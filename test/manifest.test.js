@@ -160,3 +160,8 @@ test('the cover image is a PNG of 800x534, under 150 KB', async () => {
   assert.equal(bytes.readUInt32BE(20), 534);
   assert.ok(bytes.length < 150 * 1024);
 });
+
+test('the transport is local: the integration only talks to the Gladys API', () => {
+  // Without transports the catalog's Local / Cloud filters never list it.
+  assert.deepEqual(manifest.transports, ['local']);
+});
