@@ -4,6 +4,8 @@ All notable changes to this integration are documented here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
 ### Added
 
 - Silence detection: a device that sends nothing for 48 hours (configurable, per device too) is listed as silent. A dead battery often leaves the last level frozen in Gladys.
@@ -31,5 +33,6 @@ All notable changes to this integration are documented here.
 - Configurable low battery and critical thresholds, check interval and ignored devices.
 - "Link Gladys" button: creates a local Gladys API key without any command line (the password is never stored).
 
-[Unreleased]: https://github.com/jeanbruder/gladys-battery-watch/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/jeanbruder/gladys-battery-watch/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/jeanbruder/gladys-battery-watch/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/jeanbruder/gladys-battery-watch/compare/v1.0.0...v1.0.1
