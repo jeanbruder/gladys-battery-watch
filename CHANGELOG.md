@@ -4,6 +4,12 @@ All notable changes to this integration are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Silence detection: a device that sends nothing for 48 hours (configurable, per device too) is listed as silent. A dead battery often leaves the last level frozen in Gladys.
+- Scene trigger `battery_silent` and scene action output `silent_count`.
+- Smoke, CO and leak sensors are watched even without a battery feature.
+
 ## [1.0.1] - 2026-12-20
 
 ### Fixed

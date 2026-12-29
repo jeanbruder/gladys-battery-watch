@@ -6,11 +6,15 @@ export const DEFAULT_CONFIG = {
   critical_threshold: 10,
   hysteresis: 5,
   poll_interval_minutes: 10,
+  silence_hours: 48,
+  silence_overrides: '',
+  silent_label: 'sans nouvelles',
   excluded: '',
 };
 
 export const MIN_INTERVAL_MINUTES = 1;
 export const MAX_INTERVAL_MINUTES = 1440;
+export const MAX_SILENCE_HOURS = 720;
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -45,6 +49,9 @@ export function normalizeConfig(raw = {}) {
       MAX_INTERVAL_MINUTES,
       DEFAULT_CONFIG.poll_interval_minutes,
     ),
+    silence_hours: bounded(raw.silence_hours, 0, MAX_SILENCE_HOURS, DEFAULT_CONFIG.silence_hours),
+    silence_overrides: text(raw.silence_overrides),
+    silent_label: text(raw.silent_label) || DEFAULT_CONFIG.silent_label,
     excluded: text(raw.excluded),
   };
 }
@@ -55,4 +62,19 @@ export function excludedList(config) {
     .split(/[,;\n]/)
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/** "Remote=0; Smoke detector=26" -> lowercased name or selector -> hours. */
+export function silenceOverrides(config) {
+  const result = new Map();
+  for (const item of String(config.silence_overrides ?? '').split(/[;,\n]/)) {
+    const at = item.lastIndexOf('=');
+    const name = item.slice(0, at).trim().toLowerCase();
+    const value = item.slice(at + 1).trim();
+    const hours = Number(value);
+    if (at > 0 && name && value !== '' && Number.isFinite(hours) && hours >= 0) {
+      result.set(name, Math.min(MAX_SILENCE_HOURS, hours));
+    }
+  }
+  return result;
 }

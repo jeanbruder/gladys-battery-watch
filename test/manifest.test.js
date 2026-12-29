@@ -38,7 +38,7 @@ test('scene triggers and widgets require Gladys >= 5.1.0', () => {
 
 test('the triggers the code fires are declared, with matching variables and filters', () => {
   const data = toEventData(SAMPLE, [SAMPLE]);
-  for (const key of ['battery_low', 'battery_critical', 'battery_recovered']) {
+  for (const key of ['battery_low', 'battery_critical', 'battery_recovered', 'battery_silent']) {
     const trigger = manifest.scene_triggers.find((t) => t.key === key);
     assert.ok(trigger, `${key} declared`);
     for (const variable of trigger.variables) {
@@ -55,7 +55,13 @@ test('the triggers the code fires are declared, with matching variables and filt
 test('the scene action is declared with the outputs the code returns', () => {
   const action = manifest.scene_actions.find((a) => a.key === 'list_low_batteries');
   assert.ok(action);
-  assert.deepEqual(action.outputs.map((o) => o.key).sort(), ['count', 'has_low', 'list', 'names']);
+  assert.deepEqual(action.outputs.map((o) => o.key).sort(), [
+    'count',
+    'has_low',
+    'list',
+    'names',
+    'silent_count',
+  ]);
   assert.ok(action.timeout_seconds >= 5 && action.timeout_seconds <= 120);
   for (const field of action.fields.filter((f) => 'default' in f)) {
     assert.equal(typeof field.default, field.type === 'boolean' ? 'boolean' : 'string');

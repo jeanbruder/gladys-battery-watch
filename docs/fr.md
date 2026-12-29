@@ -30,6 +30,22 @@ La première lecture enregistre seulement la situation : aucune notification
 n'est envoyée pour les piles déjà faibles. Changer l'adresse, la clé ou un
 seuil enregistre une nouvelle situation de la même façon.
 
+## Appareils sans nouvelles
+
+Une pile morte ne prévient pas : Gladys garde le dernier niveau reçu, parfois
+100 %. Un appareil qui n'envoie plus rien (aucune fonctionnalité) pendant le
+**délai sans nouvelles** (48 h par défaut) est donc signalé « muet ».
+
+- **Délai par appareil** : `Télécommande=0; Détecteur fumée=26`. Mettez 0 pour
+  les boutons et télécommandes qui n'émettent que lorsqu'on les utilise.
+- Les détecteurs de fumée, de CO et de fuite sont surveillés même sans
+  fonctionnalité batterie dans Gladys.
+- Les valeurs rejouées en bloc (redémarrage de Zigbee2mqtt) sont ignorées.
+- Après plus de 12 h d'arrêt de l'intégration, le délai repart de zéro.
+- Créez une scène avec le déclencheur **Appareil sans nouvelles** pour être
+  prévenu. Cette surveillance ne remplace pas le test mensuel d'un détecteur
+  de fumée.
+
 ## Widget
 
 Ajoutez **Piles faibles** à un tableau de bord. Dans ses réglages, choisissez

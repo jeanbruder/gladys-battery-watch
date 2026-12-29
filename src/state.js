@@ -6,6 +6,7 @@
 //   baselined false until the first successful read: that read only records
 //             the situation, it must never notify
 //   states    severity of each battery device (id -> { severity })
+//   seen      last sign of life of each device (id -> ms), for the silence check
 //   entries   the battery devices of the last read (the widget and the scene
 //             action use them without calling Gladys)
 //   checkedAt ISO date of the last successful read
@@ -17,7 +18,7 @@ import path from 'node:path';
 export const MAX_ENTRIES = 500;
 
 export function emptyState(identity = '') {
-  return { identity, baselined: false, states: {}, entries: [], checkedAt: null };
+  return { identity, baselined: false, states: {}, seen: {}, entries: [], checkedAt: null };
 }
 
 export class StateStore {
@@ -34,6 +35,7 @@ export class StateStore {
         ...emptyState(),
         ...parsed,
         states: parsed.states && typeof parsed.states === 'object' ? parsed.states : {},
+        seen: parsed.seen && typeof parsed.seen === 'object' ? parsed.seen : {},
         entries: Array.isArray(parsed.entries) ? parsed.entries.slice(0, MAX_ENTRIES) : [],
       };
     } catch {

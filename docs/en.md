@@ -30,6 +30,21 @@ The first read only records the current situation: no notification is sent for
 batteries that are already low. Changing the address, the key or a threshold
 records a new situation the same way.
 
+## Silent devices
+
+A dead battery does not warn: Gladys keeps the last level received, sometimes
+100 %. A device that sends nothing (on any feature) for the **silence delay**
+(48 h by default) is therefore reported as silent.
+
+- **Delay per device**: `Remote=0; Smoke detector=26`. Use 0 for buttons and
+  remotes that only transmit when used.
+- Smoke, CO and leak sensors are watched even without a battery feature in
+  Gladys.
+- Values replayed all at once (Zigbee2mqtt restart) are ignored.
+- After more than 12 h without the integration running, the delay starts over.
+- Create a scene with the **Device silent** trigger to be warned. This does not
+  replace the monthly test of a smoke detector.
+
 ## Widget
 
 Add **Low batteries** to a dashboard. In its settings, choose how to group:
