@@ -3,7 +3,7 @@
 External integration for [Gladys Assistant](https://gladysassistant.com) (5.1+):
 
 - a **dashboard widget** listing the battery devices below a threshold, grouped by severity, by room or not grouped;
-- **scene triggers** `battery_low`, `battery_critical`, `battery_recovered` (`{{triggerEvent.data.device}}`, `room`, `level`, `severity`, `count`, `list`, `names`);
+- **scene triggers** `battery_low`, `battery_critical`, `battery_recovered`, `battery_silent` (`{{triggerEvent.data.device}}`, `room`, `level`, `severity`, `count`, `list`, `names`);
 - a **scene action** "List low batteries" returning `count`, `has_low`, `list`, `names` to announce them or send them in a message.
 
 The integration token is scoped to the integration's own devices, so the batteries of the other

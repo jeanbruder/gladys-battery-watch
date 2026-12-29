@@ -120,6 +120,50 @@
       "max": 1440
     },
     {
+      "key": "silence_hours",
+      "type": "number",
+      "label": {
+        "en": "Silence delay (hours)",
+        "fr": "Délai sans nouvelles (heures)"
+      },
+      "description": {
+        "en": "A device that sends nothing for this long is reported as silent: its battery is probably dead. 0 disables the check.",
+        "fr": "Un appareil qui n'envoie rien pendant ce délai est signalé sans nouvelles : sa pile est probablement morte. 0 désactive la vérification."
+      },
+      "required": false,
+      "default": 48,
+      "min": 0,
+      "max": 720
+    },
+    {
+      "key": "silence_overrides",
+      "type": "string",
+      "label": {
+        "en": "Delay per device",
+        "fr": "Délai par appareil"
+      },
+      "description": {
+        "en": "Optional. Name=hours, separated by semicolons, e.g. Remote=0; Smoke detector=26. 0 = never silent.",
+        "fr": "Facultatif. Nom=heures, séparés par des points-virgules, par exemple Télécommande=0; Détecteur fumée=26. 0 = jamais signalé."
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "silent_label",
+      "type": "string",
+      "label": {
+        "en": "Label of a silent device",
+        "fr": "Libellé d'un appareil muet"
+      },
+      "description": {
+        "en": "Text added after the name of a silent device in lists and announcements.",
+        "fr": "Texte ajouté après le nom d'un appareil muet dans les listes et les annonces."
+      },
+      "required": false,
+      "default": "sans nouvelles"
+    },
+    {
       "key": "excluded",
       "type": "string",
       "label": {
@@ -209,27 +253,42 @@
         {
           "key": "device",
           "type": "string",
-          "label": { "en": "Device name", "fr": "Nom de l'appareil" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil"
+          }
         },
         {
           "key": "room",
           "type": "string",
-          "label": { "en": "Room", "fr": "Pièce" }
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          }
         },
         {
           "key": "level",
           "type": "string",
-          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)" }
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de pile (%)"
+          }
         },
         {
           "key": "severity",
           "type": "string",
-          "label": { "en": "Severity (low or critical)", "fr": "Gravité (low ou critical)" }
+          "label": {
+            "en": "Severity (low or critical)",
+            "fr": "Gravité (low ou critical)"
+          }
         },
         {
           "key": "count",
           "type": "string",
-          "label": { "en": "Devices below the threshold", "fr": "Appareils sous le seuil" }
+          "label": {
+            "en": "Devices below the threshold",
+            "fr": "Appareils sous le seuil"
+          }
         },
         {
           "key": "list",
@@ -242,7 +301,10 @@
         {
           "key": "names",
           "type": "string",
-          "label": { "en": "All device names", "fr": "Tous les noms d'appareils" }
+          "label": {
+            "en": "All device names",
+            "fr": "Tous les noms d'appareils"
+          }
         }
       ]
     },
@@ -274,22 +336,34 @@
         {
           "key": "device",
           "type": "string",
-          "label": { "en": "Device name", "fr": "Nom de l'appareil" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil"
+          }
         },
         {
           "key": "room",
           "type": "string",
-          "label": { "en": "Room", "fr": "Pièce" }
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          }
         },
         {
           "key": "level",
           "type": "string",
-          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)" }
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de pile (%)"
+          }
         },
         {
           "key": "count",
           "type": "string",
-          "label": { "en": "Devices below the threshold", "fr": "Appareils sous le seuil" }
+          "label": {
+            "en": "Devices below the threshold",
+            "fr": "Appareils sous le seuil"
+          }
         },
         {
           "key": "list",
@@ -302,7 +376,10 @@
         {
           "key": "names",
           "type": "string",
-          "label": { "en": "All device names", "fr": "Tous les noms d'appareils" }
+          "label": {
+            "en": "All device names",
+            "fr": "Tous les noms d'appareils"
+          }
         }
       ]
     },
@@ -334,17 +411,26 @@
         {
           "key": "device",
           "type": "string",
-          "label": { "en": "Device name", "fr": "Nom de l'appareil" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil"
+          }
         },
         {
           "key": "room",
           "type": "string",
-          "label": { "en": "Room", "fr": "Pièce" }
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          }
         },
         {
           "key": "level",
           "type": "string",
-          "label": { "en": "Battery level (%)", "fr": "Niveau de pile (%)" }
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de pile (%)"
+          }
         },
         {
           "key": "count",
@@ -352,6 +438,89 @@
           "label": {
             "en": "Devices still below the threshold",
             "fr": "Appareils encore sous le seuil"
+          }
+        }
+      ]
+    },
+    {
+      "key": "battery_silent",
+      "label": {
+        "en": "Device silent",
+        "fr": "Appareil sans nouvelles"
+      },
+      "description": {
+        "en": "A device sent nothing for too long: its battery level can no longer be trusted.",
+        "fr": "Un appareil n'envoie plus rien depuis trop longtemps : son niveau de pile n'est plus fiable."
+      },
+      "fields": [
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          },
+          "description": {
+            "en": "Exact room name. Leave empty for any room.",
+            "fr": "Nom exact de la pièce. Laisser vide pour toutes."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil"
+          }
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "label": {
+            "en": "Room",
+            "fr": "Pièce"
+          }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Last known level (%)",
+            "fr": "Dernier niveau connu (%)"
+          }
+        },
+        {
+          "key": "silent_hours",
+          "type": "string",
+          "label": {
+            "en": "Hours without news",
+            "fr": "Heures sans nouvelles"
+          }
+        },
+        {
+          "key": "count",
+          "type": "string",
+          "label": {
+            "en": "Devices low or silent",
+            "fr": "Appareils faibles ou muets"
+          }
+        },
+        {
+          "key": "list",
+          "type": "string",
+          "label": {
+            "en": "All devices with their level",
+            "fr": "Tous les appareils avec leur niveau"
+          }
+        },
+        {
+          "key": "names",
+          "type": "string",
+          "label": {
+            "en": "All device names",
+            "fr": "Tous les noms d'appareils"
           }
         }
       ]
@@ -396,22 +565,42 @@
         {
           "key": "count",
           "type": "number",
-          "label": { "en": "Number of devices", "fr": "Nombre d'appareils" }
+          "label": {
+            "en": "Number of devices",
+            "fr": "Nombre d'appareils"
+          }
+        },
+        {
+          "key": "silent_count",
+          "type": "number",
+          "label": {
+            "en": "Silent devices",
+            "fr": "Appareils sans nouvelles"
+          }
         },
         {
           "key": "has_low",
           "type": "boolean",
-          "label": { "en": "At least one device", "fr": "Au moins un appareil" }
+          "label": {
+            "en": "At least one device",
+            "fr": "Au moins un appareil"
+          }
         },
         {
           "key": "list",
           "type": "string",
-          "label": { "en": "Devices with their level", "fr": "Appareils avec leur niveau" }
+          "label": {
+            "en": "Devices with their level",
+            "fr": "Appareils avec leur niveau"
+          }
         },
         {
           "key": "names",
           "type": "string",
-          "label": { "en": "Device names", "fr": "Noms des appareils" }
+          "label": {
+            "en": "Device names",
+            "fr": "Noms des appareils"
+          }
         }
       ]
     }
@@ -441,11 +630,17 @@
           "options": [
             {
               "value": "severity",
-              "label": { "en": "Severity", "fr": "Gravité" }
+              "label": {
+                "en": "Severity",
+                "fr": "Gravité"
+              }
             },
             {
               "value": "room",
-              "label": { "en": "Room", "fr": "Pièce" }
+              "label": {
+                "en": "Room",
+                "fr": "Pièce"
+              }
             },
             {
               "value": "none",

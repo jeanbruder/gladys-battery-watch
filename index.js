@@ -47,8 +47,9 @@ gladys.onSceneAction('list_low_batteries', async (fields) => {
   });
   return {
     count: list.length,
+    silent_count: list.filter((e) => e.silent).length,
     has_low: list.length > 0,
-    list: formatList(list),
+    list: formatList(list, config.silent_label),
     names: formatNames(list),
   };
 });
@@ -58,9 +59,9 @@ gladys.onAction('check_now', async () => {
   const result = await watcher.check();
   if (!result.ok) throw new Error(result.error);
   return msg(
-    `Gladys reachable at ${result.base}: ${result.total} battery device(s), ${result.low} below the threshold` +
+    `Gladys reachable at ${result.base}: ${result.total} device(s) watched, ${result.low} low or silent` +
       (result.baseline ? ' (first read: no notification).' : '.'),
-    `Gladys joignable sur ${result.base} : ${result.total} appareil(s) à pile, ${result.low} sous le seuil` +
+    `Gladys joignable sur ${result.base} : ${result.total} appareil(s) surveillé(s), ${result.low} faible(s) ou sans nouvelles` +
       (result.baseline ? ' (première lecture : aucune notification).' : '.'),
   );
 });
@@ -88,8 +89,8 @@ gladys.onAction('link_gladys', async ({ email, password } = {}) => {
     );
   }
   return msg(
-    `Gladys linked (${base}): ${result.total} battery device(s) found, ${result.low} below the threshold.`,
-    `Gladys relié (${base}) : ${result.total} appareil(s) à pile trouvé(s), ${result.low} sous le seuil.`,
+    `Gladys linked (${base}): ${result.total} device(s) watched, ${result.low} low or silent.`,
+    `Gladys relié (${base}) : ${result.total} appareil(s) surveillé(s), ${result.low} faible(s) ou sans nouvelles.`,
   );
 });
 

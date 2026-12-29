@@ -9,7 +9,7 @@
 // -----------------------------------------------------------------------------
 
 import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
-import { compareLow, levelText, sortLow } from './battery.js';
+import { compareLow, levelText, silentText, sortLow } from './battery.js';
 import { clip } from './text.js';
 import { WIDGET_KEY } from './watcher.js';
 
@@ -21,8 +21,22 @@ const NO_ROOM = { en: 'No room', fr: 'Sans pièce' };
 const SEVERITY_LABEL = {
   critical: { en: 'Critical', fr: 'Critique' },
   low: { en: 'Low', fr: 'Faible' },
+  silent: { en: 'Silent', fr: 'Muet' },
 };
-const SEVERITY_COLOR = { critical: WIDGET_COLORS.DANGER, low: WIDGET_COLORS.WARNING };
+const SEVERITY_COLOR = {
+  critical: WIDGET_COLORS.DANGER,
+  silent: WIDGET_COLORS.DANGER,
+  low: WIDGET_COLORS.WARNING,
+};
+/** A silent device has a stale level: silence is what is shown. */
+const statusOf = (entry) => (entry.silent ? 'silent' : entry.severity);
+const badgeText = (entry) => {
+  if (entry.silent) {
+    const age = silentText(entry);
+    return { en: `Silent ${age}`, fr: `Muet ${age.replace(' d', ' j')}` };
+  }
+  return entry.level === null ? SEVERITY_LABEL[entry.severity] : levelText(entry);
+};
 
 const text = (message) => ({
   ttl_seconds: 60,
@@ -44,8 +58,8 @@ function toCard(entry) {
   const card = {
     title: clip(entry.name, 60),
     badge: {
-      text: entry.level === null ? SEVERITY_LABEL[entry.severity] : levelText(entry),
-      color: SEVERITY_COLOR[entry.severity],
+      text: badgeText(entry),
+      color: SEVERITY_COLOR[statusOf(entry)],
     },
   };
   if (entry.room) card.subtitle = clip(entry.room, 60);
@@ -68,7 +82,7 @@ function tiles(low, total, group) {
       const name = entry.room || null;
       const byGroup = byRoom.get(name) ?? { name, count: 0, worst: 'low' };
       byGroup.count += 1;
-      if (entry.severity === 'critical') byGroup.worst = 'critical';
+      if (entry.severity === 'critical' || entry.silent) byGroup.worst = 'critical';
       byRoom.set(name, byGroup);
     }
     const rooms = [...byRoom.values()].sort(
@@ -99,9 +113,9 @@ function tiles(low, total, group) {
       {
         type: 'value',
         value: low.length,
-        label: { en: 'Below threshold', fr: 'Sous le seuil' },
+        label: { en: 'To check', fr: 'À vérifier' },
         icon: 'battery',
-        color: low.some((e) => e.severity === 'critical')
+        color: low.some((e) => e.severity === 'critical' || e.silent)
           ? WIDGET_COLORS.DANGER
           : WIDGET_COLORS.WARNING,
       },
@@ -111,14 +125,25 @@ function tiles(low, total, group) {
   return [
     {
       type: 'value',
-      value: low.filter((e) => e.severity === 'critical').length,
+      value: low.filter((e) => statusOf(e) === 'critical').length,
       label: SEVERITY_LABEL.critical,
       icon: 'alert-triangle',
       color: WIDGET_COLORS.DANGER,
     },
+    ...(low.some((e) => e.silent)
+      ? [
+          {
+            type: 'value',
+            value: low.filter((e) => statusOf(e) === 'silent').length,
+            label: SEVERITY_LABEL.silent,
+            icon: 'alert-triangle',
+            color: WIDGET_COLORS.DANGER,
+          },
+        ]
+      : []),
     {
       type: 'value',
-      value: low.filter((e) => e.severity === 'low').length,
+      value: low.filter((e) => statusOf(e) === 'low').length,
       label: SEVERITY_LABEL.low,
       icon: 'battery',
       color: WIDGET_COLORS.WARNING,
@@ -157,7 +182,7 @@ export function buildContent({ state, settings = {}, lastError = null }) {
     );
   }
   const group = groupOf(settings);
-  const low = sortLow(entries.filter((e) => e.severity));
+  const low = sortLow(entries.filter((e) => e.severity || e.silent));
   if (low.length === 0) {
     return {
       ttl_seconds: 120,

@@ -6,6 +6,7 @@
 //   battery_low       a device fell below the low battery threshold
 //   battery_critical  a device fell below the critical threshold
 //   battery_recovered a device is back above threshold + margin
+//   battery_silent    a device sent nothing for too long (dead battery?)
 //
 // Rules that avoid the classic traps:
 //   - the FIRST successful read only records the situation (baseline):
@@ -27,6 +28,7 @@ import {
   MAX_EVENTS_PER_CHECK,
   evaluate,
   extractBatteries,
+  markSilent,
   sortLow,
   toEventData,
 } from './battery.js';
@@ -35,6 +37,9 @@ import { MAX_ENTRIES } from './state.js';
 import { clip } from './text.js';
 
 const logger = createLogger({ name: 'watcher' });
+
+/** Without any successful read for this long, silence is counted from the restart. */
+export const OUTAGE_GAP_MS = 12 * 3_600_000;
 
 export const WIDGET_KEY = 'low_batteries';
 export const NO_KEY_MESSAGE =
@@ -88,9 +93,9 @@ export class BatteryWatcher {
     this.timer = null;
   }
 
-  /** The devices below the threshold, from the last read. */
+  /** The devices below the threshold or silent, from the last read. */
   lowList() {
-    return sortLow(this.store.state.entries.filter((entry) => entry.severity));
+    return sortLow(this.store.state.entries.filter((entry) => entry.severity || entry.silent));
   }
 
   /**
@@ -148,6 +153,11 @@ export class BatteryWatcher {
     }
     this.lastError = null;
 
+    const now = this.now();
+    // Kept across baselines: an outage must not turn every device silent at once.
+    const lastRead = Date.parse(state.checkedAt ?? '');
+    if (now - lastRead > OUTAGE_GAP_MS) state.resumedAt = now;
+
     const identity = identityOf(config, base, key);
     if (state.identity !== identity) {
       Object.assign(state, {
@@ -159,9 +169,15 @@ export class BatteryWatcher {
       });
     }
 
-    const entries = extractBatteries(data.devices, data.rooms, config).slice(0, MAX_ENTRIES);
     const wasBaselined = state.baselined;
     const previous = state.states;
+    const { entries, seen } = markSilent(
+      extractBatteries(data.devices, data.rooms, config).slice(0, MAX_ENTRIES),
+      state.seen ?? {},
+      config,
+      { now, resumedAt: state.resumedAt ?? 0, previous },
+    );
+    state.seen = seen;
     const { states, low, events } = evaluate(entries, previous, config, {
       baselined: wasBaselined,
     });
@@ -174,7 +190,10 @@ export class BatteryWatcher {
     let announced = 0;
     for (const event of toPublish) {
       try {
-        await this.gladys.publishSceneEvent(event.type, toEventData(event.entry, low));
+        await this.gladys.publishSceneEvent(
+          event.type,
+          toEventData(event.entry, low, config.silent_label),
+        );
         announced += 1;
       } catch (err) {
         // Not handled: restore the previous state so the event is retried at the next read.
@@ -184,14 +203,17 @@ export class BatteryWatcher {
       }
     }
 
-    const previousView = JSON.stringify(state.entries);
+    // The silence duration alone must not refresh the widgets at every read.
+    const view = (list) =>
+      JSON.stringify(list.map(({ silentHours: _silentHours, ...rest }) => rest));
+    const previousView = view(state.entries);
     state.entries = entries.map((entry) => ({
       ...entry,
       severity: states[entry.id]?.severity ?? null,
     }));
     state.states = states;
     state.baselined = true;
-    state.checkedAt = new Date(this.now()).toISOString();
+    state.checkedAt = new Date(now).toISOString();
     await this.store.save().catch((err) => logger.error('Could not save the state', err));
     logger.info(
       wasBaselined
@@ -199,7 +221,7 @@ export class BatteryWatcher {
         : `Baseline recorded: ${entries.length} device(s), ${low.length} low, no notification`,
     );
 
-    if (announced > 0 || previousView !== JSON.stringify(state.entries)) {
+    if (announced > 0 || previousView !== view(state.entries)) {
       this.gladys.requestWidgetRefresh(WIDGET_KEY);
     }
     return {

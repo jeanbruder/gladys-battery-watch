@@ -85,7 +85,7 @@ test('the first read records without any event', () => {
   const { events, low, states } = run([entry('a', 5), entry('b', 50)], {}, false);
   assert.equal(events.length, 0);
   assert.equal(low.length, 1);
-  assert.deepEqual(states.a, { severity: 'critical' });
+  assert.deepEqual(states.a, { severity: 'critical', silent: false });
 });
 
 test('crossing the threshold fires battery_low once, not again while it stays low', () => {
@@ -155,7 +155,7 @@ test('an unreadable device keeps its state and fires nothing', () => {
   const { events, low, states } = run([entry('a', null)], { a: { severity: 'low' } });
   assert.equal(events.length, 0);
   assert.equal(low.length, 1);
-  assert.deepEqual(states.a, { severity: 'low' });
+  assert.deepEqual(states.a, { severity: 'low', silent: false });
 });
 
 test('a new device already low announces itself (not at the baseline)', () => {
@@ -187,6 +187,7 @@ test('low list order, list text, filters and event payload', () => {
     room: 'Salon',
     level: '5',
     severity: 'critical',
+    silent_hours: '',
     count: '3',
     list: 'a 5 %, b 12 %, c 15 %',
     names: 'a, b, c',
